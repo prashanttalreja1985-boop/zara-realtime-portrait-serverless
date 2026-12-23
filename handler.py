@@ -82,7 +82,7 @@ def run_ditto(inp, tmp: Path):
         cwd=str(DITTO_REPO), capture_output=True, text=True, timeout=300,
     )
     if p.returncode != 0 or not out.exists():
-        return {"error": f"Ditto failed: {p.stderr[-800:]}"}
+        return {"error": f"Ditto failed:\n{(p.stderr or p.stdout)[-2000:]}"}
     return {"ok": True, "engine": "ditto", "video_b64": base64.b64encode(out.read_bytes()).decode("ascii")}
 
 
@@ -100,7 +100,7 @@ def run_liveportrait(inp, tmp: Path):
     )
     mp4s = [x for x in sorted(out_dir.glob("*.mp4")) if "concat" not in x.name]
     if p.returncode != 0 or not mp4s:
-        return {"error": f"LivePortrait failed: {p.stderr[-800:]}"}
+        return {"error": f"LivePortrait failed:\n{(p.stderr or p.stdout)[-2000:]}"}
     return {"ok": True, "engine": "liveportrait", "video_b64": base64.b64encode(mp4s[0].read_bytes()).decode("ascii")}
 
 
@@ -126,7 +126,7 @@ def run_musetalk(inp, tmp: Path):
     )
     mp4s = list(out_dir.rglob("*.mp4"))
     if p.returncode != 0 or not mp4s:
-        return {"error": f"MuseTalk failed: {p.stderr[-800:]}"}
+        return {"error": f"MuseTalk failed:\n{(p.stderr or p.stdout)[-2000:]}"}
     return {"ok": True, "engine": "musetalk", "video_b64": base64.b64encode(mp4s[0].read_bytes()).decode("ascii")}
 
 
